@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/*
+ * GLOBAL DESIGN SYSTEM
+ * Modelled on New Balance's storefront ("NB" below). Colors and grid gaps were
+ * measured from screenshots of newbalance.com; type sizes are matched by eye.
+ */
+
+/* `inline` because next/font sets these variables on <html> (see layout.tsx). */
+@theme inline {
+  /* FONT - NB sets its interface in a geometric sans (Proxima Nova style).
+     Figtree is the free stand-in. */
+  --font-sans: var(--font-figtree), "Helvetica Neue", Arial, sans-serif;
+  /* FONT - NB sets page titles, category names and campaign headlines in a
+     narrow, high-contrast serif. Instrument Serif is the free stand-in. */
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+@theme {
+  /* COLORS - NB keeps the interface black, white and grey so products supply
+     the color. Red is reserved for offers and the logo. */
+  --color-ink: #000000; /* nav, headings and body text */
+  --color-muted: #6b6b6b; /* secondary text; darker than NB's #999 for contrast */
+  --color-canvas: #ffffff; /* page background */
+  --color-tile: #f1f1f1; /* product tiles, chips and swatches */
+  --color-track: #efefef; /* segmented-control track */
+  --color-mist: #dde2e6; /* cool backdrop behind campaign images (NB's is a warm sand) */
+  --color-topbar: #333333; /* thin bar above the header */
+  --color-control: #484848; /* carousel arrows */
+  --color-brand: #cf0a33; /* logo, offers link and every hover state */
+  --color-sale: #cc0000; /* discount text */
+
+  /* BORDERS - NB separates content with 1px greys instead of shadows. */
+  --color-rule: #cccccc; /* lines between filter groups */
+  --color-rule-soft: #efefef; /* line under the header */
+  --color-field: #bec0c3; /* outline on filter and sort controls */
+
+  /* TYPE SCALE - NB uses small, dense interface text; only the serif is large. */
+  --text-display: clamp(2.75rem, 6vw, 5rem);
+  --text-display--line-height: 1;
+  --text-title: 2.25rem;
+  --text-title--line-height: 1.1;
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.75rem;
+  --text-ui: 0.875rem;
+  --text-ui--line-height: 1.25rem;
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.125rem;
+
+  /* SPACING - NB packs tiles almost edge to edge, then leaves wide gaps
+     between sections. */
+  --spacing-tile: 3px; /* gap between neighbouring tiles */
+  --spacing-section: 5rem; /* gap between page sections */
+  --container-page: 96rem; /* NB's content column is 1536px wide */
+
+  /* CORNERS - images are square; controls are only just rounded. */
+  --radius-control: 3px;
+}
+
+@layer base {
+  html {
+    /* NB has a single light theme, so there is no dark variant. */
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-ui);
+    line-height: var(--text-ui--line-height);
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  /* HOVER - clickable text turns red. Plain text doesn't, so red always means
+     "you can click this". The variant skips touch screens, where a hover color
+     would stay stuck after a tap. */
+  a,
+  summary,
+  label {
+    transition: color 150ms;
+    @variant hover {
+      color: var(--color-brand);
+    }
+  }
+
+  /* Keeps the sort menu's options readable while the control itself is red. */
+  option {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* LAYOUT - NB centers everything in one wide column with white margins. */
+@utility page-container {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+/* BUTTONS - shared shape: compact, semibold, sentence case, barely rounded. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  @apply hover-red;
+}
+
+/* HOVER - every button fills red with white text. */
+@utility hover-red {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+  @variant hover {
+    &:not(:disabled) {
+      border-color: var(--color-brand);
+      background: var(--color-brand);
+      color: var(--color-canvas);
+    }
+  }
+}
+
+/* BUTTONS - solid black for the main action. */
+@utility btn-primary {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  &:disabled {
+    background: var(--color-tile);
+    color: var(--color-muted);
+  }
+}
+
+/* BUTTONS - white fill, used over photography. */
+@utility btn-light {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* BUTTONS - thin grey outline, as on NB's "Hide filters" and "Sort". */
+@utility btn-outline {
+  min-height: 2.25rem;
+  padding-inline: 0.75rem;
+  border-color: var(--color-field);
+  background: var(--color-canvas);
+}
+
+/* BUTTONS - grey chips, as on NB's "Shoes / Clothing / Accessories" row. */
+@utility chip {
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-control);
+  background: var(--color-tile);
+  font-weight: 500;
+  @apply hover-red;
+  &[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-canvas);
+  }
+}
+
+/* PAGE FADE - the old page fades out, then the new one fades in over its tail.
+   The `page-fade` class is applied by components/page-transition.tsx. */
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+::view-transition-old(.page-fade) {
+  animation: page-fade-out 200ms ease-out both;
+}
+::view-transition-new(.page-fade) {
+  animation: page-fade-in 350ms ease-in-out 120ms both;
+}
+
+/* Keeps the header still while the page beneath it fades. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Lets clicks through while the fade is running. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Switches instantly for visitors who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
