@@ -21,7 +21,7 @@ No test runner is configured.
 
 ## Status
 
-E-commerce app at an early stage. The storefront UI works, with illustrated images in `public/products`. Products come from the Neon database: `getProducts()` in `src/db/queries.ts` is a Drizzle query cached with `cacheLife("hours")` and the tag `products`, so direct database edits can take an hour or more to appear, and `npm run build` needs `DATABASE_URL`. `src/db/sample-data.ts` is only used by the seed script. Pages read products only through `getProducts()`, which returns everything from A to Z, and pass them to client components as props. The bag is stored in the browser's localStorage (`src/lib/bag.ts`), the account page is a placeholder, and Better Auth is installed with environment variables listed in `.env.example` but has no code yet.
+E-commerce app at an early stage. The storefront UI works, with illustrated images in `public/products`. Products come from the Neon database: `getProducts()` in `src/db/queries.ts` is a Drizzle query cached with `cacheLife("hours")` and the tag `products`, so direct database edits can take an hour or more to appear, and `npm run build` needs `DATABASE_URL`. `src/db/sample-data.ts` is only used by the seed script. Pages read products only through `getProducts()`, which returns everything from A to Z, and pass them to client components as props. The bag is stored in the browser's localStorage (`src/lib/bag.ts`), and customers can sign in with an email and password through Better Auth. Accounts are optional: guests can use every page.
 
 For every change to a file you make, be sure to mention it. Explain which files you changed.
 
@@ -66,6 +66,15 @@ Defined in `src/db/schema.ts`.
 - `slug`: `text`, generated as `{product_id}-{id}`, unique
 
 Relationship: one product has many colors, and each color belongs to one product. `product_colors.product_id` references `products.id` with `ON DELETE CASCADE`. The primary key of `product_colors` is (`product_id`, `id`), because a color `id` is only unique within its product.
+
+`user`, `session`, `account` and `verification` belong to Better Auth, which finds them by export and property name, so don't rename those. `session.user_id` and `account.user_id` reference `user.id` with `ON DELETE CASCADE`.
+
+### Authentication
+
+- `src/lib/auth.ts` configures Better Auth on the same Neon database, and `src/app/api/auth/[...all]/route.ts` serves it. It needs `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in `.env.local`.
+- On the server, call `getCurrentUser()` from `src/lib/session.ts` inside `<Suspense>`. It returns null for guests and never redirects.
+- In client components, use `authClient` from `src/lib/auth-client.ts`, then `router.refresh()` so server components see the change.
+- `/account` shows the sign-in form to guests and account details to signed-in customers.
 
 ### Styling
 

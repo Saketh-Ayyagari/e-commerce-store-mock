@@ -8,6 +8,13 @@
       "when": 1798222068950,
       "tag": "0000_products",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798343494211,
+      "tag": "0001_better_auth",
+      "breakpoints": true
     }
   ]
 }
