@@ -23,7 +23,7 @@ No test runner is configured.
 
 E-commerce app at an early stage. The storefront UI works, with illustrated images in `public/products`. Products come from the Neon database: `getProducts()` in `src/db/queries.ts` is a Drizzle query cached with `cacheLife("hours")` and the tag `products`, so direct database edits can take an hour or more to appear, and `npm run build` needs `DATABASE_URL`. `src/db/sample-data.ts` is only used by the seed script. Pages read products only through `getProducts()`, which returns everything from A to Z, and pass them to client components as props. The bag is stored in the browser's localStorage (`src/lib/bag.ts`), and customers can sign in with an email and password through Better Auth. Accounts are optional: guests can use every page.
 
-For every change to a file you make, be sure to mention it. Explain which files you changed.
+For every change to a file (or database) you make, be sure to mention and explain what changed.
 
 ## Architecture
 
